@@ -1,0 +1,44 @@
+# Lazy duo
+
+Stockfish and lc0 search the same position at the same time, and each one reads the other's table to help some of its own decisions. As in lazy SMP, nobody asks, waits or shares out the work: each search lives its own life. The processor and the graphics card work together without the usual turns.
+
+Normal chess, on Linux, both engines on the same computer and run by the same user.
+
+| Folder | Content |
+|---|---|
+| `duo.py` | the launcher: one UCI engine made of both |
+| `stockfish`, `lc0` | the engines, branch `lazy-duo` of each fork |
+| `matches` | match, scores, tuning |
+| `study` | when the engines disagree, who does a much deeper Stockfish agree with? |
+
+## What each one takes from the other
+
+- **lc0 from Stockfish.** In a position with few visits, part of the policy (`DuoPolicy`) goes to the best move in Stockfish's hash table, if its depth is at least `DuoPolicyDepth`. lc0 reads that table where it is, in Stockfish's own memory. Only `lc0 dag-preview` can do it.
+- **Stockfish from lc0.** The favourite moves of lc0 are tried just after the hash move, and the first one is reduced less, if they have enough visits for the depth (`DuoMoves`, `DuoVisits`, `DuoSlope`, `DuoOrder`, `DuoReduction`, `DuoReduction2`; see `stockfish/src/engine.cpp`). lc0 writes them, with its values and visits, in a small shared table.
+
+Reads can be racy, and entries are checked with their key. No score of one engine enters the values of the other. All the hints are off by default. The common format is in `duo.h` (`duo_tables.h` in lc0).
+
+## Results
+
+0.5 s a move, 2 threads for Stockfish, lc0 with the BT6 net on an RTX 5090, unbalanced openings. In all versions both engines run, so the partner costs the same in each. Elo with 95 % margins, 260 games each.
+
+| Who gives the moves | Helped against plain | Both helped against plain |
+|---|---|---|
+| lc0 (`DuoPolicy` 0.25) | **+77** (+59 to +96) | +65 (+45 to +85) |
+| Stockfish (first rule: 200 visits) | +20 (0 to +40) | +3 (-16 to +22) |
+
+The rule for Stockfish was then replaced by the present one, whose settings were tuned with SPSA. Against plain Stockfish, at 0.6 s: +2 Elo (-11 to +16) after 1,363 games. So lc0 clearly gains, and Stockfish not yet: no gain can be seen.
+
+## Use
+
+    git clone --recurse-submodules --shallow-submodules https://github.com/windfishballad/lazy-duo
+    cd lazy-duo/stockfish/src && make -j build
+    cd ../../lc0 && meson setup build --buildtype=release && ninja -C build
+
+    python3 duo.py --sf stockfish/src/stockfish --lc0 "lc0/build/lc0 dag-preview --weights=NET"
+
+- `DuoFinal`: `SF` or `LC0`, who gives the move. Stockfish always manages the time.
+- `Threads` and `Hash` are for Stockfish. For one engine only: `SF NAME` or `LC0 NAME`.
+- To turn the hints on: `LC0 DuoPolicy` 0.25, and `SF DuoMoves` true.
+
+The engines are under the GPL version 3, and so is this project.

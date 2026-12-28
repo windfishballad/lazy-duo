@@ -1,0 +1,8 @@
+[submodule "lc0"]
+	path = lc0
+	url = https://github.com/windfishballad/lc0.git
+	branch = lazy-duo
+[submodule "stockfish"]
+	path = stockfish
+	url = https://github.com/windfishballad/Stockfish.git
+	branch = lazy-duo
