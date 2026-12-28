@@ -42,7 +42,8 @@ class Duo:
     OWN = {"DuoFinal": "option name DuoFinal type combo default SF var SF var LC0",
            "MultiPV": "option name MultiPV type spin default 1 min 1 max 256"}
     SHARED = {"syzygypath": "syzygypath", "uci_chess960": "uci_chess960",
-              "move overhead": "moveoverheadms"}  # Sent to both: names for Stockfish and for lc0.
+              "move overhead": "moveoverheadms", "rmobpath": "rmobpath",
+              "rmobprobelimit": "rmobprobelimit"}  # Sent to both: names for Stockfish and for lc0.
 
     def __init__(self, args):
         self.events = queue.Queue()
@@ -55,6 +56,7 @@ class Duo:
         self.lines = 1  # MultiPV: one line of Stockfish, all the others of lc0.
         self.names = {"SF": {}, "LC0": {}}  # Lower case to real names.
         self.warm = False
+        self.position = None  # the last one
         self.pending = []  # Commands for after the search which is ending.
         self.moves = {}
         threading.Thread(target=self._read_commands, daemon=True).start()
@@ -96,7 +98,8 @@ class Duo:
                 self.names[tag][name.lower()] = name
                 if name in ("DuoName", "UCI_Chess960", "MultiPV"):
                     return
-                if tag == "SF" and name in ("Threads", "Hash", "Ponder", "SyzygyPath", "Move Overhead"):
+                if tag == "SF" and name in ("Threads", "Hash", "Ponder", "SyzygyPath", "Move Overhead", "RmobPath",
+                                             "RmobProbeLimit"):
                     out(line)
                 else:
                     out(line.replace("option name ", f"option name {tag} ", 1))
@@ -139,6 +142,8 @@ class Duo:
             self.lc0.send("position startpos")
             self.lc0.send("go nodes 1")
             self.wait(self.lc0, "bestmove")
+            if self.position:
+                self.lc0.send(self.position)
         self.both("isready")
         for engine in self.engines.values():
             self.wait(engine, "readyok")
@@ -170,12 +175,16 @@ class Duo:
                 self.isready()
             self.moves = {}
             self.sf.searching = self.lc0.searching = True
-            # The helper only gets the moves to search: the rest is about the time.
+            # The helper only gets the moves to search and the komi: the rest is about the time.
             words = line.split()
             only = words[words.index("searchmoves"):] if "searchmoves" in words else []
+            if "komi" in words and "komi" not in only:
+                only = words[words.index("komi"):][:2] + only
             for tag, engine in self.engines.items():
                 engine.send(line if tag == self.final else " ".join(["go", "infinite"] + only))
         elif line:
+            if word == "position":
+                self.position = line
             self.both(line)
         return True
 
