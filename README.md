@@ -27,7 +27,7 @@ Reads can be racy, and entries are checked with their key. No score of one engin
 | lc0 (`DuoPolicy` 0.25) | **+77** (+59 to +96) | +65 (+45 to +85) |
 | Stockfish (first rule: 200 visits) | +20 (0 to +40) | +3 (-16 to +22) |
 
-The rule for Stockfish was then replaced by the present one, whose settings were tuned with SPSA. Against plain Stockfish, at 0.6 s: +2 Elo (-11 to +16) after 1,363 games. So lc0 clearly gains, and Stockfish not yet: no gain can be seen.
+The rule for Stockfish was then replaced by the present one, whose settings were tuned with SPSA. Against plain Stockfish, at 0.6 s, with the same unbalanced openings: +3 Elo (-10 to +16) after 1,400 games. So lc0 clearly gains, and Stockfish not yet: no gain can be seen.
 
 ## Use
 
@@ -37,7 +37,7 @@ The rule for Stockfish was then replaced by the present one, whose settings were
 
     python3 duo.py --sf stockfish/src/stockfish --lc0 "lc0/build/lc0 dag-preview --weights=NET"
 
-- `DuoFinal`: `SF` or `LC0`, who gives the move. Stockfish always manages the time.
+- `DuoFinal`: `SF` or `LC0`, who gives the move. This engine also manages the clock, in its own way; the other one searches until it stops.
 - `Threads` and `Hash` are for Stockfish. For one engine only: `SF NAME` or `LC0 NAME`.
 - To turn the hints on: `LC0 DuoPolicy` 0.25, and `SF DuoMoves` true.
 

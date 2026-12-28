@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One UCI engine made of Stockfish and lc0, which search the same position and read each other's tables.
 
-Stockfish manages the time, lc0 searches until Stockfish stops. DuoFinal says who gives the move.
+DuoFinal says who gives the move. This engine also manages the time, the other one searches until it stops.
 Options with the prefix "SF " or "LC0 " are for one of them, Threads and Hash are for Stockfish."""
 
 import argparse
@@ -40,7 +40,8 @@ def out(line):
 
 class Duo:
     OWN = {"DuoFinal": "option name DuoFinal type combo default SF var SF var LC0"}
-    SHARED = {"SyzygyPath": "SyzygyPath"}  # Sent to both, with the name of lc0.
+    SHARED = {"syzygypath": "syzygypath", "uci_chess960": "uci_chess960",
+              "move overhead": "moveoverheadms"}  # Sent to both: names for Stockfish and for lc0.
 
     def __init__(self, args):
         self.events = queue.Queue()
@@ -120,8 +121,9 @@ class Duo:
             self.engines[tag].send(f"setoption name {rest} value {value}" if value else f"setoption name {rest}")
             return
         self.sf.send(line)
-        if name.lower() in ("syzygypath", "uci_chess960") and name.lower() in self.names["LC0"]:
-            self.lc0.send(f"setoption name {self.names['LC0'][name.lower()]} value {value}")
+        name = self.names["LC0"].get(self.SHARED.get(name.lower()))
+        if name:
+            self.lc0.send(f"setoption name {name} value {value}")
 
     def isready(self):
         # The first search of lc0 loads the net and creates its table.
@@ -143,9 +145,9 @@ class Duo:
         if word == "quit":
             return False
         if word == "stop":
-            self.sf.send("stop")
+            self.engines[self.final].send("stop")
         elif word == "ponderhit":
-            self.sf.send("ponderhit")
+            self.engines[self.final].send("ponderhit")
         elif word == "isready" and self.busy():
             out("readyok")
         elif self.busy():
@@ -161,11 +163,11 @@ class Duo:
                 self.isready()
             self.moves = {}
             self.sf.searching = self.lc0.searching = True
-            # lc0 only gets the moves to search: the rest is about the time.
+            # The helper only gets the moves to search: the rest is about the time.
             words = line.split()
             only = words[words.index("searchmoves"):] if "searchmoves" in words else []
-            self.lc0.send(" ".join(["go", "infinite"] + only))
-            self.sf.send(line)
+            for tag, engine in self.engines.items():
+                engine.send(line if tag == self.final else " ".join(["go", "infinite"] + only))
         elif line:
             self.both(line)
         return True
@@ -183,9 +185,10 @@ class Duo:
             return
         engine.searching = False
         self.moves[engine.tag] = line
-        if engine is self.sf:
-            self.lc0.send("stop")
         if engine.tag == self.final:
+            for other in self.engines.values():
+                if other.searching:
+                    other.send("stop")
             out(line)
         else:
             out(f"info string {engine.tag} {line}")
