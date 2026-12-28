@@ -14,9 +14,9 @@ Normal chess, on Linux, both engines on the same computer and run by the same us
 ## What each one takes from the other
 
 - **lc0 from Stockfish.** In a position with few visits, part of the policy (`DuoPolicy`) goes to the best move in Stockfish's hash table, if its depth is at least `DuoPolicyDepth`. lc0 reads that table where it is, in Stockfish's own memory. Only `lc0 dag-preview` can do it.
-- **Stockfish from lc0.** The favourite moves of lc0 are tried just after the hash move, and the first one is reduced less, if they have enough visits for the depth (`DuoMoves`, `DuoVisits`, `DuoSlope`, `DuoOrder`, `DuoReduction`, `DuoReduction2`; see `stockfish/src/engine.cpp`). lc0 writes them, with its values and visits, in a small shared table.
+- **Stockfish from lc0.** The favourite moves of lc0 are tried just after the hash move, and the first one is reduced less, if they have enough visits for the depth (`DuoMoves`, `DuoVisits`, `DuoSlope`, `DuoOrder`, `DuoReduction`, `DuoReduction2`; see `stockfish/src/engine.cpp`). lc0 writes them, with its values and visits, in a small shared table. Most positions are missing there, and a filter small enough for the processor's caches says so without a read of the memory.
 
-Reads can be racy, and entries are checked with their key. No score of one engine enters the values of the other. All the hints are off by default. The common format is in `duo.h` (`duo_tables.h` in lc0).
+Reads can be racy, and entries are checked with their key. lc0 exchanges a whole batch at once, while the network runs and without locking its tree. No score of one engine enters the values of the other. All the hints are off by default. The common format is in `duo.h` (`duo_tables.h` in lc0). Both engines need the same version of it.
 
 ## Results
 
