@@ -39,7 +39,8 @@ def out(line):
 
 
 class Duo:
-    OWN = {"DuoFinal": "option name DuoFinal type combo default SF var SF var LC0"}
+    OWN = {"DuoFinal": "option name DuoFinal type combo default SF var SF var LC0",
+           "MultiPV": "option name MultiPV type spin default 1 min 1 max 256"}
     SHARED = {"syzygypath": "syzygypath", "uci_chess960": "uci_chess960",
               "move overhead": "moveoverheadms"}  # Sent to both: names for Stockfish and for lc0.
 
@@ -51,6 +52,7 @@ class Duo:
         self.engines = {"SF": self.sf, "LC0": self.lc0}
         self.linked = not args.unlinked
         self.final = "SF"
+        self.lines = 1  # MultiPV: one line of Stockfish, all the others of lc0.
         self.names = {"SF": {}, "LC0": {}}  # Lower case to real names.
         self.warm = False
         self.pending = []  # Commands for after the search which is ending.
@@ -92,9 +94,9 @@ class Duo:
                     return
                 name = line[len("option name "):].split(" type ")[0]
                 self.names[tag][name.lower()] = name
-                if name in ("DuoName", "UCI_Chess960"):
+                if name in ("DuoName", "UCI_Chess960", "MultiPV"):
                     return
-                if tag == "SF" and name in ("Threads", "Hash", "Ponder", "MultiPV", "SyzygyPath", "Move Overhead"):
+                if tag == "SF" and name in ("Threads", "Hash", "Ponder", "SyzygyPath", "Move Overhead"):
                     out(line)
                 else:
                     out(line.replace("option name ", f"option name {tag} ", 1))
@@ -115,6 +117,11 @@ class Duo:
         name, _, value = line[len("setoption name "):].partition(" value ")
         if name == "DuoFinal":
             self.final = value
+            return
+        if name.lower() == "multipv":
+            # Stockfish would search less deeply, lc0 only shows more of what it has.
+            self.lines = max(1, int(value))
+            self.lc0.send(f"setoption name MultiPV value {max(1, self.lines - 1)}")
             return
         tag, _, rest = name.partition(" ")
         if tag in self.engines and rest:
@@ -172,11 +179,30 @@ class Duo:
             self.both(line)
         return True
 
+    # The number of the line among those of both. The first one is of the engine which gives the move.
+    def number(self, tag, line):
+        words = line.split()
+        end = words.index("pv")
+        own = int(words[words.index("multipv", 0, end) + 1]) if "multipv" in words[:end] else 1
+        if tag == "SF":
+            number = 1 if self.final == "SF" else self.lines
+        else:
+            number = own + (self.final == "SF")
+        if "multipv" in words[:end]:
+            words[words.index("multipv") + 1] = str(number)
+        else:
+            words[end:end] = ["multipv", str(number)]
+        return " ".join(words)
+
     def answer(self, engine, line):
         if line is None:
             raise SystemExit(f"{engine.tag} stopped")
         if not line.startswith("bestmove"):
-            if engine.tag == self.final and not line.startswith("info string"):
+            if self.lines > 1 and line.startswith("info ") and " pv " in line and not line.startswith("info string"):
+                # Not after the move was given: a program could take it for the next position.
+                if self.engines[self.final].searching:
+                    out(self.number(engine.tag, line))
+            elif engine.tag == self.final and not line.startswith("info string"):
                 out(line)
             elif line.startswith("info string"):
                 out(line)

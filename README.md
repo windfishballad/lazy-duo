@@ -39,6 +39,7 @@ The rule for Stockfish was then replaced by the present one, whose settings were
 
 - `DuoFinal`: `SF` or `LC0`, who gives the move. This engine also manages the clock, in its own way; the other one searches until it stops.
 - `Threads` and `Hash` are for Stockfish. For one engine only: `SF NAME` or `LC0 NAME`.
+- `MultiPV`: to see the lines of both engines. One line is always of Stockfish, whose search stays the same, and all the others are of lc0, for which it is only a display. The first line is of the engine which gives the move. With `DuoFinal` SF and `MultiPV` 4: line 1 is of Stockfish, lines 2 to 4 are the best three of lc0. With `DuoFinal` LC0: lines 1 to 3 are of lc0, line 4 is of Stockfish.
 - To turn the hints on: `LC0 DuoPolicy` 0.25, and `SF DuoMoves` true.
 
 The engines are under the GPL version 3, and so is this project.
