@@ -175,11 +175,14 @@ class Duo:
                 self.isready()
             self.moves = {}
             self.sf.searching = self.lc0.searching = True
-            # The helper only gets the moves to search and the komi: the rest is about the time.
+            # The helper only gets the moves to search, and rmob or the komi (without them it is normal chess): the rest
+            # is about the time.
             words = line.split()
             only = words[words.index("searchmoves"):] if "searchmoves" in words else []
             if "komi" in words and "komi" not in only:
                 only = words[words.index("komi"):][:2] + only
+            if "rmob" in words:
+                only = ["rmob"] + only
             for tag, engine in self.engines.items():
                 engine.send(line if tag == self.final else " ".join(["go", "infinite"] + only))
         elif line:
