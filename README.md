@@ -7,7 +7,7 @@ Normal chess and [reset mobility](https://wiki.chessdom.org/R-Mobility), on Linu
 | Folder | Content |
 |---|---|
 | `duo.py` | the launcher: one UCI engine made of both |
-| `stockfish`, `lc0` | the engines, branch `lazy-duo` of each fork. Both are on top of the reset mobility versions, `rMob` (mobFish) and `mobLa` |
+| `stockfish`, `lc0` | the engines, branch `lazy-duo` of each fork. Both are on top of the reset mobility versions, `mobFish` and `mobLa` |
 | `matches` | match, scores, tuning |
 | `study` | when the engines disagree, who does a much deeper Stockfish agree with? |
 
