@@ -58,6 +58,7 @@ class Duo:
         self.warm = False
         self.position = None  # the last one
         self.pending = []  # Commands for after the search which is ending.
+        self.stop_early = False
         self.moves = {}
         threading.Thread(target=self._read_commands, daemon=True).start()
 
@@ -157,7 +158,10 @@ class Duo:
         if word == "quit":
             return False
         if word == "stop":
-            self.engines[self.final].send("stop")
+            if any(waiting.split(" ")[0] == "go" for waiting in self.pending):
+                self.stop_early = True      # for the search which has not started yet: the helper still ends the one before
+            else:
+                self.engines[self.final].send("stop")
         elif word == "ponderhit":
             self.engines[self.final].send("ponderhit")
         elif word == "isready" and self.busy():
@@ -185,6 +189,9 @@ class Duo:
                 only = ["rmob"] + only
             for tag, engine in self.engines.items():
                 engine.send(line if tag == self.final else " ".join(["go", "infinite"] + only))
+            if self.stop_early:
+                self.stop_early = False
+                self.engines[self.final].send("stop")
         elif line:
             if word == "position":
                 self.position = line
