@@ -86,6 +86,21 @@ What to keep in mind:
 - The unbalanced openings make differences larger than they would be from the starting position.
 - A bug of the helped lc0 (a hint could lead to an illegal move being output) was fixed during the first six matches. The 8 games which it had decided were played again. Games of before and after the fix show no difference (−1.0 ± 4.1 Elo), so the others were kept.
 
+## Earlier work
+
+Putting Leela and an alpha-beta engine together is not new. What differs is who is in charge and what goes from one to the other.
+
+| Project | How the two searches work together |
+|---|---|
+| [Scorpio](https://github.com/kmcrage/Scorpio), [Komodo](https://chessprogramming.org/Komodo)'s MCTS mode | alpha-beta runs inside the tree search, to judge its positions |
+| [LeelaFish](https://github.com/killerducky/lc0/tree/leelafish) (2019) | lc0 sends positions of its tree to Stockfish and raises the policy of the moves of its main line |
+| [lc0-stockfish-hybrid](https://github.com/benblack769/lc0-stockfish-hybrid) | lc0 doesn't select moves which Stockfish finds bad |
+| [Hans Ekbrand's lc0](https://github.com/hans-ekbrand/lc0/wiki/Leela-taking-advantage-of-a-helper-engine) | helper engines search the root and positions of lc0's tree, and their main lines are added to the tree |
+| [ShashChess](https://github.com/amchess/ShashChess) | alpha-beta threads and tree search threads of one engine share its hash table, without a Leela net |
+| [MetalFish](https://github.com/NripeshN/MetalFish) (2026) | alpha-beta and a tree search with a Leela net run side by side; the tree search orders the first moves of the other, and an arbiter chooses between their two moves. The tree search can also read the hash table (off by default) |
+
+In lazy duo, two complete engines search on their own, and the hints go both ways, at any depth of the search. As far as we know, it is the first to do this. The idea was described in the chat of TCEC in [December 2024](https://logs.zonian.dev/channelid/180854563/2024/12/28) (windfishballad, from 00:51 UTC): the two searches "run independently of each other", the hash move of alpha-beta gets a minimum policy in the tree search, and the visits of the tree search order the moves of alpha-beta.
+
 ## Use
 
     git clone --recurse-submodules --shallow-submodules https://github.com/windfishballad/lazy-duo
