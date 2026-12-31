@@ -2,7 +2,7 @@
 
 Stockfish and lc0 search the same position at the same time, and each one reads the other's table to help some of its own decisions. As in lazy SMP, nobody asks, waits or shares out the work: each search lives its own life, one on most of the CPU, the other on a small share of the CPU and the graphics card.
 
-In matches at fishtest's VVLTC conditions, lc0 gains about **100 Elo** from it and Stockfish about **25**. Plain Stockfish was **87 Elo** ahead of plain lc0; it is **[RESULT] Elo** ahead of lc0 with Stockfish's help. See [Results](#results).
+In matches at fishtest's VVLTC conditions, lc0 gains about **100 Elo** from it and Stockfish about **25**. Plain Stockfish was **87 Elo** ahead of plain lc0; it is **5 Elo** ahead of lc0 with Stockfish's help. See [Results](#results).
 
 It plays normal chess and [reset mobility](https://wiki.chessdom.org/R-Mobility), on Linux, with both engines on the same computer and run by the same user.
 
@@ -62,10 +62,10 @@ All on the same 2,250 openings, 4,500 games a match, Elo of Stockfish's side. Th
 |---|---:|---:|---:|---:|
 | plain Stockfish – plain lc0 | 1,696 | 2,210 | 594 | **+86.8 ± 4.3** |
 | Stockfish duo – lc0 duo | 1,346 | 2,176 | 978 | **+28.5 ± 4.1** |
-| plain Stockfish – lc0 duo | [WON] | [DRAWN] | [LOST] | **[RESULT]** |
+| plain Stockfish – lc0 duo | 1,192 | 2,181 | 1,127 | **+5.0 ± 4.2** |
 
 - When both have help, lc0 catches up 58.4 ± 5.7 of the 86.8 Elo.
-- When only lc0 has it, it catches up [CHANGE] Elo.
+- When only lc0 has it, it catches up 81.8 ± 5.8 Elo.
 
 ### Conditions
 
