@@ -6,6 +6,8 @@ In matches at fishtest's VVLTC conditions, lc0 gains about **100 Elo** from it a
 
 It plays normal chess and [reset mobility](https://wiki.chessdom.org/R-Mobility), on Linux, with both engines on the same computer and run by the same user.
 
+Reset mobility was invented by Aloril of the TCEC, the Top Chess Engine Championship: see [R-Mobility](https://wiki.chessdom.org/R-Mobility) on the TCEC wiki. The generated tablebases can be browsed and downloaded at [rmob.ai](https://rmob.ai).
+
 | Folder | Content |
 |---|---|
 | `duo.py` | the launcher: one UCI engine made of both |
