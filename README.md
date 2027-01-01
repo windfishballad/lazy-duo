@@ -108,7 +108,9 @@ In lazy duo, two complete engines search on their own, and the hints go both way
     cd ../../lc0 && meson setup build --buildtype=release && ninja -C build
     cd ..
 
-    python3 duo.py --sf stockfish/src/stockfish --lc0 "lc0/build/lc0 dag-preview --weights=NET"
+    python3 duo.py --sf stockfish/src/mobFish --lc0 "lc0/build/mobLa dag-preview --weights=NET"
+
+The two programs are called `mobFish` and `mobLa`, because they can also play for [reset mobility](https://github.com/windfishballad/rmobTB). In normal chess they are Stockfish and lc0.
 
 `DuoFinal` says who gives the move: `SF` or `LC0`. `Threads` and `Hash` are for Stockfish. Any other option of one engine has its name in front: `SF NAME` or `LC0 NAME`.
 
@@ -131,7 +133,7 @@ Set both columns for help both ways, or only the column of the engine which give
 
 **`MultiPV`** shows the lines of both. The first line is of the engine which gives the move. One line is always of Stockfish, whose search stays the same, and all the others are of lc0, for which it is only a display. With `MultiPV` 4 and `DuoFinal` SF, line 1 is of Stockfish and lines 2 to 4 are the best three of lc0. With `DuoFinal` LC0, lines 1 to 3 are of lc0 and line 4 is of Stockfish.
 
-**Reset mobility:** `RmobPath` (the folders of the [tablebases](https://github.com/windfishballad/rmobTB)) and `RmobProbeLimit` go to both engines. The tablebases alone don't change what is played, each `go` command says it: `go ... rmob` for the best reset mobility, `go ... komi 3.75` for a komi. With a plain `go`, both play normal chess. The results above are for normal chess only.
+**Reset mobility:** `RmobPath` (the folders of the [tablebases](https://github.com/windfishballad/rmobTB)) and `RmobProbeLimit` go to both engines. The tablebases alone don't change what is played, each `go` command says it: `go ... rmob` for the best reset mobility, `go ... komi 3.75` for a komi. With a plain `go`, both play normal chess. `ucinewgame rmob` or `ucinewgame komi 3.75` can announce it at the start of a game. The results above are for normal chess only.
 
 ## License
 
